@@ -1,0 +1,275 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "vite build",
+    "start": "tsx server.ts",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^3.3.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
+  }
+}{
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "types": ["vite/client"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  }
+}import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import {defineConfig} from 'vite';
+
+export default defineConfig(() => {
+  return {
+    plugins: [react(), tailwindcss()],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, '.'),
+      },
+    },
+    server: {
+      hmr: process.env.DISABLE_HMR !== 'true',
+      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+  };
+});<!doctype html>
+<html lang="fr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OPAL7 - Prédicteur de Tendances Dropshipping</title>
+    <meta name="description" content="Arrête de tester les produits au hasard. OPAL7 prédit chaque semaine les produits gagnants à fort potentiel pour dropshippeurs." />
+    <meta property="og:title" content="OPAL7 - Prédicteur de Tendances Dropshipping" />
+    <meta property="og:description" content="Arrête de tester les produits au hasard. OPAL7 prédit chaque semaine les produits gagnants à fort potentiel pour dropshippeurs." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#08080a] text-neutral-100 antialiased selection:bg-[#d4af37]/25 selection:text-[#f3e5ab] min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Cinzel', serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: #08080a;
+    color: #f4f4f5;
+  }
+
+  h1, h2, h3, .font-luxury {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+  }
+
+  .font-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #f7df94 0%, #d4af37 50%, #aa8420 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-border {
+  border-color: rgba(212, 175, 55, 0.28);
+}
+
+.gold-glow {
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.12);
+}
+
+.card-luxury {
+  background: linear-gradient(180deg, rgba(24, 24, 28, 0.85) 0%, rgba(14, 14, 17, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-luxury:hover {
+  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 0 20px -5px rgba(212, 175, 55, 0.12);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}export type CompetitionLevel = 'Faible' | 'Modérée' | 'Élevée';
+
+export interface SupplierInfo {
+  name: string;
+  platform: 'AliExpress' | 'Alibaba' | 'CJ Dropshipping' | 'Zendrop' | 'AutoDS';
+  rating: number;
+  deliveryDays: string;
+  costEstimate: number;
+  url: string;
+  badge?: string;
+  inStock: boolean;
+}
+
+export interface AdScript {
+  id: string;
+  title: string;
+  type: 'Problem-Solution' | 'TikTok Made Me Buy It' | 'Price Comparison';
+  hook: string;
+  body: string;
+  visualDirection: string;
+  callToAction: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  image: string;
+  category: string;
+  trendPercent: number;
+  demandPercent: number;
+  competitionLevel: CompetitionLevel;
+  competitionScore: number;
+  reachNumber: number;
+  reachDisplay: string;
+  opalScore: number;
+  priceBuy: number;
+  priceSell: number;
+  netMargin: number;
+  roasTarget: number;
+  weeklyTrendHistory: number[];
+  recommendationWhy: string;
+  keyHighlights: string[];
+  adAngle: string;
+  targetAudience: string;
+  monthlySearches: number;
+  isFavorite: boolean;
+  isAddedToMyProducts: boolean;
+  status?: 'À tester' | 'En boutique' | 'Campagne active' | 'Archivé';
+  dateAdded?: string;
+  suppliers?: SupplierInfo[];
+  adScripts?: AdScript[];
+  weekBatch?: 'current' | 'previous';
+  isFreshDrop?: boolean;
+  dropDate?: string;
+  dropWeekLabel?: string;
+  dropWeekId?: string;
+  fallbackImage?: string;
+  scannedHashtags?: string[];
+}
+
+export interface UserProfile {
+  name: string;
+  email: string;
+  country: string;
+  storeType: string;
+  isLoggedIn: boolean;
+  planName: string;
+  planPrice: string;
+  planExpirationDate: string;
+  billingCycle: 'mensuel' | 'annuel';
+}
+
+export interface SocialScanItem {
+  id: string;
+  productName: string;
+  category: string;
+  hashtag: string;
+  author: string;
+  videoUrl: string;
+  playCount: number;
+  diggCount: number;
+  shareCount: number;
+  commentCount: number;
+  caption: string;
+  thumbnail: string;
+  fallbackImage?: string;
+  demandPercent: number;
+  trendPercent: number;
+  competitionLevel: CompetitionLevel;
+  reachDisplay: string;
+  opalScore: number;
+  priceBuy: number;
+  priceSell: number;
+  netMargin: number;
+  hookAngle: string;
+  recommendation: string;
+  sourcePlatform?: 'tiktok' | 'instagram' | 'aliexpress' | 'alibaba';
+  moqLabel?: string;
+  ordersCount?: number;
+  rating?: number;
+  supplierVerified?: boolean;
+}
+
+export type TabKey = 
+  | 'home' 
+  | 'tendances' 
+  | 'scanner' 
+  | 'produits' 
+  | 'favoris' 
+  | 'analyse' 
+  | 'profil' 
+  | 'abonnement';
