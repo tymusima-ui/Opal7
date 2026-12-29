@@ -1,46 +1,38 @@
+'use client';
 import { useState } from 'react';
 
 export default function ScanSocial() {
+  const [q, setQ] = useState('');
+  const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [items, setItems] = useState<any[]>([]);
   const [error, setError] = useState('');
 
   async function scan() {
+    if (!q.trim()) return;
     setLoading(true);
     setError('');
     setItems([]);
+
     try {
-      const res = await fetch('/api/scan');
+      const res = await fetch('/api/scan-social?q=' + encodeURIComponent(q.trim()));
       const data = await res.json();
-      if (!res.ok || data.ok === false) {
-        setError(data.error || 'Erreur pendant le scan');
-      } else {
-        const list = data.products || data.items || data.data || data.results || [];
-        setItems(Array.isArray(list) ? list : []);
-        if (!list.length) setError('Scan terminé, aucun produit trouvé');
-      }
-    } catch {
-      setError('Impossible de contacter le scan');
+
+      if (!res.ok) throw new Error(data.error || 'Erreur du scan');
+
+      setItems(data.items || []);
+    } catch (e) {
+      setError(e.message || 'Impossible de scanner pour le moment');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   return (
-    <section style={{ padding: 20 }}>
-      <h2>Scan Social</h2>
-      <p>Opal7 scanne TikTok pour trouver les produits qui buzzent.</p>
-      <button onClick={scan} disabled={loading}>
-        {loading ? 'Scan en cours...' : 'Lancer le scan TikTok'}
-      </button>
-      {loading && <p>Patiente 30 à 60 secondes...</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      {items.map((p, i) => (
-        <div key={i} style={{ border: '1px solid #333', padding: 12, marginTop: 12, borderRadius: 12 }}>
-          <h3>{p.title || p.name || p.text || 'Produit TikTok'}</h3>
-          <p>{p.description || p.desc || ''}</p>
-          {(p.url || p.link) && <a href={p.url || p.link}>Voir sur TikTok</a>}
-        </div>
-      ))}
-    </section>
-  );
-}
+    <main style={{ minHeight: '100vh', background: '#050816', color: 'white', padding: 24, fontFamily: 'Arial, sans-serif' }}>
+      <h1 style={{ fontSize: 32, marginBottom: 8 }}>Scan Social</h1>
+      <p style={{ opacity: 0.8, marginBottom: 24 }}>Entre un pseudo TikTok, Instagram ou YouTube.</p>
+
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <input
+          value={q}
+          onChange={(e) => setQ
