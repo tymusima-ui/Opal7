@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TrendingUp, Flame, Heart, Search, Crown, Home, BarChart3, User, ArrowLeft, Lock } from 'lucide-react';
-import { products } from './data';
+import { products } from './data';import ScanSocial from './ScanSocial';
 import type { Product } from './types';
 
 const WHATSAPP = '237652607363';
@@ -9,7 +9,7 @@ export default function App() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'home' | 'tendances' | 'favoris' | 'profil'>('home');
-  const [selected, setSelected] = useState<Product | null>(null);
+  const [selected, setSelected] = useState<Portooduct | null>(null);
   const [plan, setPlan] = useState(localStorage.getItem('opal7_plan') || 'GRATUIT');
   const [code, setCode] = useState('');
   const isPremium = plan !== 'GRATUIT';
@@ -79,7 +79,7 @@ export default function App() {
         <div className="flex items-center gap-2"><Crown className="text-[#d4af37]" /><h1 className="text-3xl font-bold gold-gradient-text">OPAL7</h1></div>
         <span className="text-xs border gold-border text-[#d4af37] px-3 py-1 rounded-full">{plan}</span>
       </header>
-
+<ScanSocial />
       {tab === 'profil' ? (
         <div className="mt-10 max-w-2xl mx-auto">
           <div className="text-center">
