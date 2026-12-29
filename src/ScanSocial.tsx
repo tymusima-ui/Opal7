@@ -22,10 +22,10 @@ export default function ScanSocial() {
     setItems([]);
 
     try {
-      const res = await fetch('/api/scan-social?q=' + encodeURIComponent(q.trim()));
+      const res = await fetch('/api/scan');
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erreur du scan');
-      setItems(data.items || []);
+      setItems((data.videos || []).map((v: any) => ({ title: '@' + (v.author || 'tiktok') + ' • ' + (v.views || 0) + ' vues', description: v.desc, url: v.link })));
     } catch (e: any) {
       setError(e.message || 'Impossible de scanner pour le moment');
     } finally {
