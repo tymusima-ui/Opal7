@@ -1,9 +1,8 @@
-'use client';
 import { useState } from 'react';
 
 export default function ScanSocial() {
   const [loading, setLoading] = useState(false);
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState<any[]>([]);
   const [error, setError] = useState('');
 
   async function scan() {
@@ -20,15 +19,28 @@ export default function ScanSocial() {
         setItems(Array.isArray(list) ? list : []);
         if (!list.length) setError('Scan terminé, aucun produit trouvé');
       }
-    } catch (e) {
+    } catch {
       setError('Impossible de contacter le scan');
     }
     setLoading(false);
   }
 
   return (
-    <main style={{ padding: 20, fontFamily: 'sans-serif', background: '#0a0a0a', color: '#fff', minHeight: '100vh' }}>
-      <h1>Scan Social</h1>
+    <section style={{ padding: 20 }}>
+      <h2>Scan Social</h2>
       <p>Opal7 scanne TikTok pour trouver les produits qui buzzent.</p>
-      <button onClick={scan} disabled={loading} style={{ padding: '14px 22px', fontSize: 18, borderRadius: 12, border: 'none', background: '#fff', color: '#000', fontWeight: 'bold' }}>
-        {loading ? 'Scan en cours...' : 'Lancer le
+      <button onClick={scan} disabled={loading}>
+        {loading ? 'Scan en cours...' : 'Lancer le scan TikTok'}
+      </button>
+      {loading && <p>Patiente 30 à 60 secondes...</p>}
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {items.map((p, i) => (
+        <div key={i} style={{ border: '1px solid #333', padding: 12, marginTop: 12, borderRadius: 12 }}>
+          <h3>{p.title || p.name || p.text || 'Produit TikTok'}</h3>
+          <p>{p.description || p.desc || ''}</p>
+          {(p.url || p.link) && <a href={p.url || p.link}>Voir sur TikTok</a>}
+        </div>
+      ))}
+    </section>
+  );
+}
