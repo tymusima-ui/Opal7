@@ -3,12 +3,27 @@ import { TrendingUp, Flame, Heart, Search, Crown, Home, BarChart3, User, ArrowLe
 import { products } from './data';
 import type { Product } from './types';
 
+const WHATSAPP = '237652607363';
+
 export default function App() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'home' | 'tendances' | 'favoris' | 'profil'>('home');
   const [selected, setSelected] = useState<Product | null>(null);
-  const [isPremium] = useState(false);
+  const [plan, setPlan] = useState(localStorage.getItem('opal7_plan') || 'GRATUIT');
+  const [code, setCode] = useState('');
+  const isPremium = plan !== 'GRATUIT';
+
+  const unlock = () => {
+    const codes: Record<string, string> = { OPAL5000: 'STARTER', OPAL19000: 'PRO', OPAL30000: 'PRO MAX' };
+    const found = codes[code.trim().toUpperCase()];
+    if (found) {
+      setPlan(found);
+      localStorage.setItem('opal7_plan', found);
+      alert('Bienvenue en ' + found + ' ! Les 10 produits sont débloqués.');
+      setTab('home');
+    } else alert('Code incorrect. Vérifie le code reçu après paiement.');
+  };
 
   const toggleFav = (id: string) =>
     setFavorites(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]);
@@ -37,6 +52,14 @@ export default function App() {
         <p className="text-neutral-300 mt-1">"{selected.adAngle}"</p>
         <h3 className="font-bold mt-5">Audience</h3>
         <p className="text-neutral-300 mt-1">{selected.targetAudience} • {selected.reachDisplay} vues • {selected.monthlySearches.toLocaleString()} recherches/mois</p>
+        {(plan === 'PRO' || plan === 'PRO MAX') && (<>
+          <h3 className="font-bold mt-5 text-[#d4af37]">Script vidéo PRO</h3>
+          <p className="text-neutral-300 mt-1">Hook 0-3s : "{selected.adAngle}"<br />3-10s : Montre le problème, puis le produit en action.<br />10-20s : Résultat + prix + "Lien en bio, stock limité."</p>
+        </>)}
+        {plan === 'PRO MAX' && (<>
+          <h3 className="font-bold mt-5 text-[#d4af37]">Prix de revente PRO MAX</h3>
+          <p className="text-neutral-300 mt-1">Vends à <b>{selected.priceSell}€</b>. Marge nette conseillée : <b>+{selected.netMargin}€</b> par vente. Budget pub test : 5€/jour pendant 3 jours.</p>
+        </>)}
         <button onClick={() => toggleFav(selected.id)} className="w-full mt-7 bg-[#d4af37] text-black font-bold py-3 rounded-xl">
           {favorites.includes(selected.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
         </button>
@@ -54,7 +77,7 @@ export default function App() {
     <div className="min-h-screen bg-[#08080a] text-white p-5 max-w-6xl mx-auto pb-28">
       <header className="flex items-center justify-between py-4">
         <div className="flex items-center gap-2"><Crown className="text-[#d4af37]" /><h1 className="text-3xl font-bold gold-gradient-text">OPAL7</h1></div>
-        <span className="text-xs border gold-border text-[#d4af37] px-3 py-1 rounded-full">{isPremium ? 'PREMIUM' : 'GRATUIT • 3 PRODUITS'}</span>
+        <span className="text-xs border gold-border text-[#d4af37] px-3 py-1 rounded-full">{plan}</span>
       </header>
 
       {tab === 'profil' ? (
@@ -62,16 +85,25 @@ export default function App() {
           <div className="text-center">
             <div className="w-20 h-20 mx-auto rounded-full bg-[#d4af37] text-black flex items-center justify-center text-3xl font-bold">O7</div>
             <h2 className="text-2xl font-bold mt-4">Choisis ton mode OPAL7</h2>
-            <p className="text-neutral-400 mt-2">{favorites.length} favoris • Afrique, Europe & International</p>
+            <p className="text-neutral-400 mt-2">{favorites.length} favoris • Plan actuel : {plan}</p>
           </div>
-          {plans.map(plan => (
-            <div key={plan.name} className="card-luxury gold-glow rounded-3xl p-6 mt-6">
-              {plan.badge && <span className="text-xs bg-[#d4af37] text-black font-bold px-3 py-1 rounded-full">{plan.badge}</span>}
-              <p className="text-[#d4af37] font-bold tracking-widest mt-3">{plan.name}</p>
-              <p className="text-4xl font-bold mt-2">{plan.fcfa} <span className="text-lg">FCFA / mois</span></p>
-              <p className="text-sm text-neutral-400 mt-1">🇪🇺 {plan.eur} • 🌍 {plan.usd} / mois</p>
-              <ul className="mt-5 space-y-2 text-sm">{plan.features.map(f => <li key={f}>✅ {f}</li>)}</ul>
-              <a href={`https://wa.me/237XXXXXXXXX?text=Bonjour,%20je%20veux%20OPAL7%20${plan.name}%20a%20${plan.fcfa}%20FCFA/mois`} target="_blank" className="block text-center w-full mt-6 bg-[#d4af37] text-black font-bold py-3 rounded-xl">Choisir {plan.name}</a>
+
+          <div className="card-luxury rounded-3xl p-6 mt-6">
+            <p className="font-bold">Tu as déjà payé ? Entre ton code</p>
+            <div className="flex gap-2 mt-3">
+              <input value={code} onChange={e => setCode(e.target.value)} placeholder="Ex : OPAL5000" className="flex-1 bg-black/50 border border-white/10 rounded-xl px-4 py-3 outline-none uppercase" />
+              <button onClick={unlock} className="bg-[#d4af37] text-black font-bold px-5 rounded-xl">Débloquer</button>
+            </div>
+          </div>
+
+          {plans.map(p => (
+            <div key={p.name} className="card-luxury gold-glow rounded-3xl p-6 mt-6">
+              {p.badge && <span className="text-xs bg-[#d4af37] text-black font-bold px-3 py-1 rounded-full">{p.badge}</span>}
+              <p className="text-[#d4af37] font-bold tracking-widest mt-3">{p.name}</p>
+              <p className="text-4xl font-bold mt-2">{p.fcfa} <span className="text-lg">FCFA / mois</span></p>
+              <p className="text-sm text-neutral-400 mt-1">🇪🇺 {p.eur} • 🌍 {p.usd} / mois</p>
+              <ul className="mt-5 space-y-2 text-sm">{p.features.map(f => <li key={f}>✅ {f}</li>)}</ul>
+              <a href={`https://wa.me/${WHATSAPP}?text=Bonjour,%20je%20veux%20OPAL7%20${p.name}%20a%20${p.fcfa}%20FCFA/mois`} target="_blank" className="block text-center w-full mt-6 bg-[#d4af37] text-black font-bold py-3 rounded-xl">Choisir {p.name}</a>
             </div>
           ))}
           <p className="text-center text-xs text-neutral-500 mt-4">Orange Money • MTN MoMo • Carte bancaire</p>
